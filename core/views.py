@@ -6034,6 +6034,11 @@ def create_page(request):
             {'status': 'error', 'message': 'A page with this slug already exists.'},
             status=400,
         )
+    if any(page_spec['slug'] == slug for page_spec in SYSTEM_PAGES):
+        return JsonResponse(
+            {'status': 'error', 'message': 'This slug is reserved for a system page.'},
+            status=400,
+        )
 
     template = None
     template_id = data.get('template_id')

@@ -2137,6 +2137,15 @@ class BuilderBackendTest(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('already exists', response.json()['message'])
 
+    def test_create_page_rejects_unregistered_system_slug(self):
+        self.page.delete()
+        response = self._post_json('create_page', {
+            'title': 'Custom Research', 'slug': 'research-ai',
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('reserved for a system page', response.json()['message'])
+        self.assertFalse(EditablePage.objects.filter(slug='research-ai').exists())
+
     def test_create_page_rejects_missing_fields(self):
         response = self._post_json('create_page', {'title': ''})
         self.assertEqual(response.status_code, 400)
@@ -4381,13 +4390,13 @@ class NotesEnginePageTest(TestCase):
         self.assertContains(response, 'Computer Science &amp; Engineering')
         self.assertContains(response, '1 course')
 
-    def test_uses_campusdash_top_pill_header(self):
-        # The Notes Engine shares the standalone CampusDash top-pill layout
+    def test_uses_bunk_top_pill_header(self):
+        # The Notes Engine shares the standalone Bunk top-pill layout
         # (topbar partial, no left sidebar).
         response = self.client.get(reverse('notes'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-component="topbar"')
-        self.assertContains(response, 'CampusDash')
+        self.assertContains(response, 'Bunk')
         self.assertContains(response, 'id="avatar-btn"')
         self.assertNotContains(response, 'data-region="sidebar"')
 
@@ -5188,7 +5197,7 @@ class SystemPageCmsBindingsTest(TestCase):
     def test_all_pages_render_defaults_when_content_empty(self):
         """When CMS content_json has no headline/title, hardcoded fallback appears."""
         DEFAULTS = {
-            'student_dashboard': 'Your campus day at a glance',
+            'student_dashboard': "Your Bunk overview — live Bangladesh time, career momentum, and what's coming up.",
             'study_corner': 'Study Corner',
             'pharmacy_store': 'Online Pharmacy',
             'departments': 'Academic Departments',
@@ -7510,8 +7519,11 @@ class BuilderWysiwygSaveApiTest(TestCase):
         # Publishing must touch the page's updated timestamp so the live page
         # reflects the change immediately (updated_at is auto_now).
         self.page.is_published = False
-        self.page.updated_at = timezone.now() - timedelta(days=1)
-        self.page.save(update_fields=['is_published', 'updated_at'])
+        self.page.save(update_fields=['is_published'])
+        EditablePage.objects.filter(pk=self.page.pk).update(
+            updated_at=timezone.now() - timedelta(days=1),
+        )
+        self.page.refresh_from_db()
         before = self.page.updated_at
         response = self.client.post(
             self._url(),
@@ -8621,7 +8633,10 @@ class SecurityAuditTest(TestCase):
     def test_production_mode_emits_security_headers(self):
         # HSTS is only emitted on HTTPS responses — the proxy-ssl header makes
         # the test request count as HTTPS, exactly like Render's TLS terminator.
-        response = self.client.get('/', HTTP_X_FORWARDED_PROTO='https')
+        response = self.client.get(
+            reverse('login'),
+            HTTP_X_FORWARDED_PROTO='https',
+        )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response['Strict-Transport-Security'],
@@ -9360,7 +9375,10 @@ class DriveServiceModuleTest(TestCase):
         self.assertEqual(result['web_view_link'], 'https://drive.google.com/file/d/file-1/view')
         self.assertEqual(result['web_content_link'], 'https://drive.google.com/uc?id=file-1')
         # Folder query targets the dedicated notes folder.
-        list_kwargs = drive.files().list.call_args.kwargs
+        list_kwargs = next(
+            call.kwargs for call in drive.files().list.call_args_list
+            if 'q' in call.kwargs
+        )
         self.assertIn('BUNK Centralized Dash Notes', list_kwargs['q'])
 
     def test_storage_info_returns_email_and_quota(self):
@@ -12011,6 +12029,23 @@ class PharmacyModalCssGuardTest(TestCase):
 
 class RegisterSystemPagesTest(TestCase):
     """register_system_pages() — auto-registration of the core system routes."""
+
+    def test_adopts_existing_page_with_canonical_slug(self):
+        from core.system_pages import register_system_pages
+
+        page = EditablePage.objects.create(
+            title='Research AI', slug='research-ai',
+        )
+        block = ContentBlock.objects.create(
+            page=page, element_id='research-hero', content_html='<p>Saved</p>',
+        )
+
+        register_system_pages()
+
+        page.refresh_from_db()
+        self.assertEqual(page.system_key, 'research-ai')
+        self.assertEqual(EditablePage.objects.filter(slug='research-ai').count(), 1)
+        self.assertEqual(page.content_blocks.get(pk=block.pk).content_html, '<p>Saved</p>')
 
     def test_registers_system_pages_with_feature_blocks(self):
         from core.system_pages import register_system_pages

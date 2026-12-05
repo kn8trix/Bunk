@@ -72,8 +72,10 @@ active: dashboard | study | notes | departments | research | notices | news | tr
                     <nav class="profile-links" aria-label="Page links">
                         <a href="{% url 'dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
                         <a href="{% url 'study_corner' %}" class="{% if active == 'study' %}active{% endif %}"><i class="fa-solid fa-book-open"></i> Study Corner</a>
+                        <a href="{% url 'departments' %}" class="{% if active == 'departments' %}active{% endif %}"><i class="fa-solid fa-building-columns"></i> Departments</a>
                         <a href="{% url 'research_ai' %}" class="{% if active == 'research' %}active{% endif %}"><i class="fa-solid fa-robot"></i> Research AI</a>
                         <a href="{% url 'notices' %}" class="{% if active == 'notices' %}active{% endif %}"><i class="fa-solid fa-bullhorn"></i> Notices</a>
+                        <a href="{% url 'clubs_dashboard' %}" class="{% if active == 'clubs' %}active{% endif %}"><i class="fa-solid fa-user-group"></i> Clubs</a>
                         <a href="{% url 'careerpilot:cv_page' %}" class="{% if active == 'cv' %}active{% endif %}"><i class="fa-solid fa-file-lines"></i> My CV</a>
                         <a href="{% url 'careerpilot:hunter_page' %}" class="{% if active == 'hunter' %}active{% endif %}"><i class="fa-solid fa-briefcase"></i> Job Hunter</a>
                         <a href="{% url 'careerpilot:fit_page' %}" class="{% if active == 'fit' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Fit Score</a>
@@ -114,8 +116,10 @@ active: dashboard | study | notes | departments | research | notices | news | tr
     <nav class="navlinks" aria-label="Primary navigation">
         <a href="{% url 'dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
         <a href="{% url 'study_corner' %}" class="{% if active == 'study' %}active{% endif %}"><i class="fa-solid fa-book-open"></i> Study Corner</a>
+        <a href="{% url 'departments' %}" class="{% if active == 'departments' %}active{% endif %}"><i class="fa-solid fa-building-columns"></i> Departments</a>
         <a href="{% url 'research_ai' %}" class="{% if active == 'research' %}active{% endif %}"><i class="fa-solid fa-robot"></i> Research AI</a>
         <a href="{% url 'notices' %}" class="{% if active == 'notices' %}active{% endif %}"><i class="fa-solid fa-bullhorn"></i> Notices</a>
+        <a href="{% url 'clubs_dashboard' %}" class="{% if active == 'clubs' %}active{% endif %}"><i class="fa-solid fa-user-group"></i> Clubs</a>
         <a href="{% url 'careerpilot:cv_page' %}" class="{% if active == 'cv' %}active{% endif %}"><i class="fa-solid fa-file-lines"></i> My CV</a>
         <a href="{% url 'careerpilot:hunter_page' %}" class="{% if active == 'hunter' %}active{% endif %}"><i class="fa-solid fa-briefcase"></i> Job Hunter</a>
         <a href="{% url 'careerpilot:fit_page' %}" class="{% if active == 'fit' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Fit Score</a>

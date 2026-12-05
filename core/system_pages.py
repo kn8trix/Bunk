@@ -463,15 +463,26 @@ def register_system_pages():
     starter blueprints. Safe to call on every /builder/ visit."""
     created_pages = 0
     for spec in SYSTEM_PAGES:
-        page, created = EditablePage.objects.get_or_create(
-            system_key=spec['key'],
-            defaults={
-                'title': spec['title'],
-                'slug': spec['slug'],
-                'page_type': 'global',
-                'is_published': True,
-            },
-        )
+        page = EditablePage.objects.filter(system_key=spec['key']).first()
+        created = False
+        if page is None:
+            page = EditablePage.objects.filter(
+                slug=spec['slug'],
+                system_key__isnull=True,
+            ).first()
+            if page is not None:
+                page.system_key = spec['key']
+                page.save(update_fields=['system_key', 'updated_at'])
+            else:
+                page, created = EditablePage.objects.get_or_create(
+                    system_key=spec['key'],
+                    defaults={
+                        'title': spec['title'],
+                        'slug': spec['slug'],
+                        'page_type': 'global',
+                        'is_published': True,
+                    },
+                )
         if created:
             created_pages += 1
         elif page.title != spec['title']:
