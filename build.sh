@@ -46,6 +46,11 @@ RENDER_BUILD=true "$PYTHON" manage.py migrate --noinput
 echo "==> Seeding demo users"
 RENDER_BUILD=true "$PYTHON" manage.py seed_demo_users
 
+# Seed demo content for the social pages (forum threads, profiles, study
+# groups, direct messages) so every deployment has demo data to show.
+echo "==> Seeding social demo data"
+RENDER_BUILD=true "$PYTHON" manage.py seed_social_demo
+
 # Seed the Online Pharmacy catalog with popular Bangladeshi medicines
 # (idempotent get_or_create on name+strength — re-runs never duplicate or
 # clobber admin edits, so this is safe on every build).
