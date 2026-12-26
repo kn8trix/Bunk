@@ -158,6 +158,8 @@ class ProfileView(View):
             'profile': profile,
             'study_groups': study_groups,
             'forum_posts': forum_posts,
+            'skills_list': [s.strip() for s in profile.skills.split(',') if s.strip()],
+            'interests_list': [i.strip() for i in profile.interests.split(',') if i.strip()],
         })
 
 
@@ -291,7 +293,7 @@ def study_group_detail(request, slug):
     })
 
 
-@method_decorator(login_required, name='dispatch')
+@login_required
 def study_group_join(request, slug):
     """Add a user to a study group."""
     group = get_object_or_404(StudyGroup, slug=slug)
@@ -324,7 +326,7 @@ def study_group_join(request, slug):
     return redirect('social:study_group_detail', slug=slug)
 
 
-@method_decorator(login_required, name='dispatch')
+@login_required
 def study_group_leave(request, slug):
     """Remove a user from a study group."""
     group = get_object_or_404(StudyGroup, slug=slug)
@@ -378,19 +380,33 @@ def study_group_notes(request, slug):
 def dm_inbox(request):
     """Display user's direct message inbox with active threads."""
     # Get threads where user is one of the participants
-    threads = DMThread.objects.filter(participants=request.user).order_by('-last_message_at')
+    threads = list(
+        DMThread.objects.filter(participants=request.user)
+        .prefetch_related('participants', 'messages')
+        .order_by('-last_message_at')
+    )
+
+    # Attach the other participant and unread count for the template.
+    for thread in threads:
+        thread.other = thread.other_participant(request.user)
+        thread.unread_count = thread.messages.filter(
+            recipient=request.user, is_read_by_recipient=False
+        ).count()
 
     # Pagination
     paginator = Paginator(threads, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
+    all_users = User.objects.exclude(pk=request.user.pk).order_by('username')
+
     return render(request, 'social/dm/inbox.html', {
         'page_obj': page_obj,
+        'all_users': all_users,
     })
 
 
-@method_decorator(login_required, name='dispatch')
+@login_required
 def dm_start(request, recipient_id):
     """Start a new DM conversation with another user."""
     recipient = get_object_or_404(User, pk=recipient_id)
@@ -407,7 +423,7 @@ def dm_start(request, recipient_id):
     return redirect('social:dm_thread_detail', thread_id=thread.pk)
 
 
-@method_decorator(login_required, name='dispatch')
+@login_required
 def dm_thread_detail(request, thread_id):
     """Display a DM thread with messages."""
     thread = get_object_or_404(DMThread, pk=thread_id, is_active=True)

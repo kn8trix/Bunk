@@ -1,0 +1,37 @@
+{% extends "social/base.html" %}
+{% load static %}
+{% block title %}Notes - {{ group.name }} - Bunk{% endblock %}
+{% block header %}{{ group.name }} - Notes{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-main">{{ group.name }} - Notes</h1>
+            <p class="text-sm text-main/60 mt-1">Shared notes and resources</p>
+        </div>
+        <a href="{% url 'social:study_group_detail' group.slug %}" class="text-sm font-medium text-main/70 hover:text-main">Back to group</a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for note in notes %}
+        <article class="bg-card rounded-xl border border-border p-5 shadow-sm">
+            <div class="flex items-start justify-between gap-2 mb-2">
+                <h3 class="font-semibold text-main">{{ note.title }}</h3>
+                {% if note.is_pinned %}
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-main whitespace-nowrap">Pinned</span>
+                {% endif %}
+            </div>
+            <p class="text-sm text-main/70">{{ note.content }}</p>
+            <p class="mt-3 text-xs text-main/50">
+                by {{ note.author.get_full_name|default:note.author.username }} &middot; {{ note.updated_at|date:"M d" }}
+            </p>
+        </article>
+        {% empty %}
+        <div class="col-span-full bg-card rounded-xl border border-border p-6 text-center text-sm text-main/50">No notes shared in this group yet.</div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

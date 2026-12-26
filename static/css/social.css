@@ -1,0 +1,60 @@
+/* ============================================================================
+   CampusDash — Social pages (Forum, Study Groups, Messages, Profiles)
+   ----------------------------------------------------------------------------
+   Shared shell for templates/social/base.html. Layout matches the other
+   standalone pages: warm background, centered shell, top navigation bar.
+   Cards, chips and buttons use the global theme tokens via Tailwind classes.
+   ========================================================================== */
+
+body.social {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-main, 'Inter', system-ui, sans-serif);
+    background: var(--bg-main);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+body.social *,
+body.social *::before,
+body.social *::after {
+    box-sizing: border-box;
+}
+
+body.social a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.shell {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1.1rem, 4vw, 2.5rem) 4rem;
+}
+
+/* Keep text defaults inside the shell aligned with the global theme. */
+body.social h1,
+body.social h2,
+body.social h3 {
+    color: var(--text-primary);
+}
+
+body.social input,
+body.social textarea,
+body.social select,
+body.social button {
+    font-family: inherit;
+}
+
+body.social ::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.social * {
+        transition: none !important;
+    }
+}

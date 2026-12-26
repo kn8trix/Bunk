@@ -1,111 +1,110 @@
-{% extends "base.html" %}
+{% extends "social/base.html" %}
 {% load static %}
 {% block title %}{{ profile_user.username }}'s Profile - Bunk{% endblock %}
+{% block header %}Profile{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 py-8">
+<div class="space-y-6">
 
-    <!-- Profile Header -->
-    <div class="mb-8">
-        <!-- User avatar and info -->
-        <div class="flex items-baseline space-x-3">
-            <div class="w-24 h-24 rounded-full flex items-center justify-center" style="background-color: #e8e2d8;">
-                <i class="fa-solid fa-user text-3xl text-gold"></i>
-            </div>
-            <div>
-                <h2 class="text-2xl font-bold text-base-1">{{ profile_user.get_full_name|default:profile_user.username }}</h2>
-                <p class="text-muted-foreground">{{ profile_user.email }}</p>
-
-                {% if request.user == profile_user %}
-                <div class="mt-2">
-                    <a href="{% url 'social:profile_edit' %}" class="text-gold font-medium hover:underline">Edit profile</a>
+    <div class="bg-card rounded-xl border border-border p-6 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-20 h-20 rounded-full bg-accent flex items-center justify-center text-2xl font-semibold text-main">
+                    {{ profile_user.get_full_name|default:profile_user.username|slice:":2"|upper }}
                 </div>
+                <div>
+                    <h1 class="text-2xl font-semibold tracking-tight text-main">{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+                    <p class="text-sm text-main/60">{{ profile_user.email }}</p>
+                    <p class="text-xs text-main/50 mt-1">
+                        {% if profile.student_id %}{{ profile.student_id }}{% endif %}
+                        {% if profile.department %} &middot; {{ profile.get_department_display }}{% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                {% if request.user == profile_user %}
+                <a href="{% url 'social:profile_edit' %}" class="px-4 py-2 text-sm font-medium rounded-lg bg-accent text-main hover:bg-accent-hover transition-colors">Edit profile</a>
+                {% endif %}
+                {% if request.user.is_authenticated and request.user != profile_user %}
+                <a href="{% url 'social:dm_start' profile_user.pk %}" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#2B2927] text-white hover:bg-[#3A3836] transition-colors">Message</a>
                 {% endif %}
             </div>
         </div>
 
-        <!-- Profile stats -->
-        <div class="grid grid-cols-3 gap-6 mt-6 pt-6 border-t border-border">
-            <div>
-                <div class="text-2xl font-bold text-gold">{{ profile_user.forum_posts.count }}</div>
-                <div class="text-sm text-muted-foreground">Forum posts</div>
+        <div class="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-border">
+            <div class="bg-base rounded-lg border border-border p-4 text-center">
+                <div class="text-2xl font-semibold text-main">{{ profile_user.forum_posts.count }}</div>
+                <div class="text-xs text-main/60 mt-1">Forum posts</div>
             </div>
-            <div>
-                <div class="text-2xl font-bold text-gall">{{ profile_user.joined_study_groups.count }}</div>
-                <div class="text-sm text-muted-foreground">Study groups</div>
+            <div class="bg-base rounded-lg border border-border p-4 text-center">
+                <div class="text-2xl font-semibold text-main">{{ profile_user.joined_study_groups.count }}</div>
+                <div class="text-xs text-main/60 mt-1">Study groups</div>
             </div>
-            <div>
-                <div class="text-2xl font-bold text-gold">{{ profile_user.sent_direct_messages.count }}</div>
-                <div class="text-sm text-muted-foreground">Messages sent</div>
+            <div class="bg-base rounded-lg border border-border p-4 text-center">
+                <div class="text-2xl font-semibold text-main">{{ profile_user.sent_direct_messages.count }}</div>
+                <div class="text-xs text-main/60 mt-1">Messages sent</div>
             </div>
         </div>
     </div>
 
-    <!-- Bio & Skills -->
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-
-        <!-- Bio -->
-        <div class="rounded-lg p-4 bg-card border border-border">
-            <h3 class="font-medium mb-2">About</h3>
-            <p class="text-muted-foreground">{{ profile.bio|default:'No bio yet. Add one to introduce yourself.' }}</p>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="bg-card rounded-xl border border-border p-5 shadow-sm">
+            <h3 class="text-sm font-semibold text-main mb-2">About</h3>
+            <p class="text-sm text-main/70">{{ profile.bio|default:'No bio yet. Add one to introduce yourself.' }}</p>
         </div>
 
-        <!-- Skills -->
-        {% if profile.skills %}
-        <div class="rounded-lg p-4 bg-card border border-border">
-            <h3 class="font-medium mb-2">Skills</h3>
+        {% if skills_list %}
+        <div class="bg-card rounded-xl border border-border p-5 shadow-sm">
+            <h3 class="text-sm font-semibold text-main mb-3">Skills</h3>
             <div class="flex flex-wrap gap-2">
-                {% for skill in profile.skills.split|default:',' %}
-                <span class="text-xs px-2 py-1 bg-gold/10 text-gold rounded-full capitalize">{{ skill }}</span>
+                {% for skill in skills_list %}
+                <span class="text-xs px-2.5 py-1 rounded-full bg-chip text-main">{{ skill }}</span>
                 {% endfor %}
             </div>
         </div>
         {% endif %}
 
-        <!-- Interests -->
-        {% if profile.interests %}
-        <div class="rounded-lg p-4 bg-card border border-border">
-            <h3 class="font-medium mb-2">Interests</h3>
+        {% if interests_list %}
+        <div class="bg-card rounded-xl border border-border p-5 shadow-sm">
+            <h3 class="text-sm font-semibold text-main mb-3">Interests</h3>
             <div class="flex flex-wrap gap-2">
-                {% for interest in profile.interests.split|default:',' %}
-                <span class="text-xs px-2 py-1 bg-gold/10 text-gold rounded-full capitalize">{{ interest }}</span>
+                {% for interest in interests_list %}
+                <span class="text-xs px-2.5 py-1 rounded-full bg-accent text-main">{{ interest }}</span>
                 {% endfor %}
             </div>
         </div>
         {% endif %}
-
     </div>
 
-    <!-- Recent Activity -->
-    <div class="mt-8 rounded-lg p-4 bg-card border border-border">
-        <h3 class="font-medium mb-3">Recent Activity</h3>
-
-        <div class="space-y-3">
-            <!-- Recent forum posts -->
+    <div class="bg-card rounded-xl border border-border p-6 shadow-sm">
+        <h3 class="font-semibold text-main mb-4">Recent Activity</h3>
+        <div class="space-y-5">
             <div>
-                <p class="text-sm font-medium text-muted-foreground">Forum posts</p>
-                <ul class="list-disc pl-3 space-y-1 text-sm text-muted-foreground">
+                <p class="text-sm font-medium text-main/60 mb-2">Forum posts</p>
+                <ul class="space-y-2 text-sm text-main/70">
                     {% for post in forum_posts %}
-                    <li>{{ post.thread.category.name }} - {{ post.created_at|timesince }} ago</li>
+                    <li class="flex items-center justify-between gap-3 bg-base rounded-lg border border-border px-3 py-2">
+                        <a href="{% url 'social:forum_thread_detail' post.thread.pk %}" class="hover:underline truncate">{{ post.thread.subject }}</a>
+                        <span class="text-xs text-main/50 whitespace-nowrap">{{ post.created_at|timesince }} ago</span>
+                    </li>
                     {% empty %}
-                    <li>No forum activity yet.</li>
+                    <li class="text-main/50">No forum activity yet.</li>
                     {% endfor %}
                 </ul>
             </div>
 
-            <!-- Study groups -->
-            {% if study_groups %}
             <div>
-                <p class="text-sm font-medium text-muted-foreground">Study groups</p>
-                <ul class="list-disc pl-3 space-y-1 text-sm text-muted-foreground">
+                <p class="text-sm font-medium text-main/60 mb-2">Study groups</p>
+                <ul class="space-y-2 text-sm text-main/70">
                     {% for group in study_groups %}
-                    <li>{{ group.name }}</li>
+                    <li class="bg-base rounded-lg border border-border px-3 py-2">
+                        <a href="{% url 'social:study_group_detail' group.slug %}" class="hover:underline">{{ group.name }}</a>
+                    </li>
                     {% empty %}
-                    <li>No study groups joined.</li>
+                    <li class="text-main/50">No study groups joined.</li>
                     {% endfor %}
                 </ul>
             </div>
-            {% endif %}
         </div>
     </div>
 

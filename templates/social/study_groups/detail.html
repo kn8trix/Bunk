@@ -1,81 +1,135 @@
-{% extends "base.html" %}
+{% extends "social/base.html" %}
 {% load static %}
 {% block title %}{{ group.name }} - Bunk Study Group{% endblock %}
+{% block header %}{{ group.name }}{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 py-8">
+<div class="space-y-6">
 
     <!-- Group Header -->
-    <div class="mb-6 border-b border-border pb-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-semibold text-base-1">{{ group.name }}</h1>
-                <p class="text-muted-foreground">{{ group.description|truncatewords:20 }}</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="px-2 py-1 text-xs font-medium rounded {% if group.is_public %}bg-gold/10 text-gold{% else %}bg-main/10 text-main{% endif %}">
-                    {% if group.is_public %}Public{% else %}Private{% endif %}
+    <div class="bg-card rounded-xl border border-border p-6 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+                <span class="w-12 h-12 rounded-lg bg-chip flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-main" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4L3 8l9 4 9-4-9-4zM7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"></path>
+                    </svg>
                 </span>
-                <span class="text-xs text-muted-foreground">{{ group.members.count }}/{{ group.max_members }} members</span>
+                <div>
+                    <h1 class="text-2xl font-semibold tracking-tight text-main">{{ group.name }}</h1>
+                    <p class="text-sm text-main/60 mt-1 max-w-2xl">{{ group.description }}</p>
+                    <div class="flex flex-wrap items-center gap-2 mt-3 text-xs">
+                        <span class="px-2.5 py-1 rounded-full bg-accent text-main font-medium">{{ group.subject }}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-chip text-main/70">{{ group.members.count }}/{{ group.max_members }} members</span>
+                        <span class="px-2.5 py-1 rounded-full bg-base border border-border text-main/70">{% if group.is_public %}Public{% else %}Private{% endif %}</span>
+                    </div>
+                </div>
             </div>
+
+            {% if user.is_authenticated %}
+                {% if user in group.members.all %}
+                    {% if group.creator == user %}
+                    <a href="#" class="px-4 py-2 text-sm font-medium rounded-lg bg-accent text-main hover:bg-accent-hover transition-colors">Group Settings</a>
+                    {% else %}
+                    <a href="{% url 'social:study_group_leave' group.slug %}" class="px-4 py-2 text-sm font-medium rounded-lg bg-chip text-main hover:bg-accent transition-colors">Leave Group</a>
+                    {% endif %}
+                {% else %}
+                <a href="{% url 'social:study_group_join' group.slug %}" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#2B2927] text-white hover:bg-[#3A3836] transition-colors">Join Group</a>
+                {% endif %}
+            {% endif %}
         </div>
     </div>
 
-    <!-- Tabs: Posts + Notes -->
-    <div class="mb-6">
-        <button class="inline-flex rounded-lg bg-white px-4 py-2 text-sm font-medium border border-border hover:border-gold focus:outline-none focus:ring-2 focus:ring-gold transition-colors"
-                onclick="event.preventDefault(); document.getElementById('postsTab').click()">Posts
-        </button>
-        <button class="inline-flex rounded-lg bg-white px-4 py-2 text-sm font-medium border border-border hover:border-gold focus:outline-none focus:ring-2 focus:ring-gold transition-colors"
-                onclick="event.preventDefault(); document.getElementById('notesTab').click()">Notes
-        </button>
+    <!-- Tabs -->
+    <div class="flex gap-2">
+        <button type="button" data-tab="postsTab" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg border border-border bg-card text-main hover:bg-base transition-colors">Posts</button>
+        <button type="button" data-tab="notesTab" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg border border-border bg-card text-main hover:bg-base transition-colors">Notes</button>
     </div>
 
     <!-- Posts Tab -->
-    <div>
-        <ul id="postsTab" class="hidden">
-            {% include "social/study_groups/posts.html" with group=group %}
-        </ul>
+    <div id="postsTab" class="tab-panel space-y-3">
+        {% for post in page_obj %}
+        <article class="bg-card rounded-xl border border-border p-5 shadow-sm">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-accent flex items-center justify-center flex-shrink-0 text-sm font-medium text-main">
+                    {{ post.author.get_full_name|default:post.author.username|slice:":2"|upper }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="text-sm font-semibold text-main">{{ post.author.get_full_name|default:post.author.username }}</h3>
+                        <span class="text-xs text-main/50 whitespace-nowrap">{{ post.created_at|date:"M d H:i" }}</span>
+                    </div>
+                    <p class="text-sm text-main/70 mt-1">{{ post.message }}</p>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="bg-card rounded-xl border border-border p-6 text-center text-sm text-main/50">No posts in this group yet.</div>
+        {% endfor %}
     </div>
 
     <!-- Notes Tab -->
-    <div>
-        <ul id="notesTab">
-            {% include "social/study_groups/notes.html" with group=group %}
-        </ul>
+    <div id="notesTab" class="tab-panel hidden">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {% for note in notes %}
+            <article class="bg-card rounded-xl border border-border p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <h3 class="font-semibold text-main">{{ note.title }}</h3>
+                    {% if note.is_pinned %}
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-main whitespace-nowrap">Pinned</span>
+                    {% endif %}
+                </div>
+                <p class="text-sm text-main/70">{{ note.content }}</p>
+                <p class="mt-3 text-xs text-main/50">
+                    by {{ note.author.get_full_name|default:note.author.username }} &middot; {{ note.updated_at|date:"M d" }}
+                </p>
+            </article>
+            {% empty %}
+            <div class="col-span-full bg-card rounded-xl border border-border p-6 text-center text-sm text-main/50">No notes shared in this group yet.</div>
+            {% endfor %}
+        </div>
     </div>
 
-    <!-- Group Actions -->
-    {% if user.is_authenticated and user in group.members.all %}
-    <div class="mt-8 flex gap-3">
-        {% if group.creator == user %}
-        <a href="#" class="flex-1 px-4 py-2 bg-gold text-main rounded-lg hover:bg-gold/90 transition-colors font-medium">
-            Group Settings
-        </a>
-        {% else %}
-        <a href="{% url 'social:study_group_leave' group.slug %}" class="flex-1 px-4 py-2 bg-main/5 text-main rounded-lg hover:bg-main/10 transition-colors font-medium">
-            Leave Group
-        </a>
-        {% endif %}
+    <!-- Members -->
+    <div class="bg-card rounded-xl border border-border p-6 shadow-sm">
+        <h3 class="font-semibold text-main mb-3">Members</h3>
+        <div class="flex flex-wrap gap-2">
+            {% for m in members %}
+            <a href="{% url 'social:profile_view' m.user.pk %}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-base border border-border text-xs font-medium text-main hover:bg-accent transition-colors">
+                <span class="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-[10px] font-semibold">
+                    {{ m.user.get_full_name|default:m.user.username|slice:":1"|upper }}
+                </span>
+                {{ m.user.get_full_name|default:m.user.username }}
+                {% if m.role == 'admin' %}<span class="text-main/50">(admin)</span>{% endif %}
+            </a>
+            {% empty %}
+            <span class="text-sm text-main/50">No members yet.</span>
+            {% endfor %}
+        </div>
     </div>
-    {% endif %}
 
 </div>
 
 <script>
-    // Show first tab by default
-    document.addEventListener('DOMContentLoaded', function() {
-        var buttons = document.querySelectorAll('#postsTab, #notesTab');
-        var activeTab = location.hash.substring(1) || 'postsTab';
-
-        buttons.forEach(function(tab) {
-            tab.style.display = 'none';
-        });
-
-        var active = document.getElementById(activeTab);
-        if (active) {
-            active.style.display = 'block';
+    (function () {
+        var buttons = document.querySelectorAll('.tab-btn');
+        var panels = document.querySelectorAll('.tab-panel');
+        function show(id) {
+            panels.forEach(function (p) { p.classList.toggle('hidden', p.id !== id); });
+            buttons.forEach(function (b) {
+                var active = b.dataset.tab === id;
+                b.classList.toggle('bg-accent', active);
+                b.classList.toggle('bg-card', !active);
+            });
         }
-    });
+        buttons.forEach(function (b) {
+            b.addEventListener('click', function () {
+                show(b.dataset.tab);
+                history.replaceState(null, '', '#' + b.dataset.tab);
+            });
+        });
+        var initial = location.hash.substring(1);
+        show(initial === 'notesTab' ? 'notesTab' : 'postsTab');
+    })();
 </script>
 {% endblock %}

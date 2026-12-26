@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}Forum — Bunk{% endblock %}</title>
+
+    {% include 'partials/pwa_head.html' %}
+
+    <!-- Global design tokens (theme.css) — single source of truth -->
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <!-- Global display preferences (theme / timezone / density) — no-flash driver -->
+    {% include 'partials/display_prefs.html' %}
+    <!-- Shared top navigation -->
+    <link rel="stylesheet" href="{% static 'css/topbar.css' %}">
+    <!-- Social page styles -->
+    <link rel="stylesheet" href="{% static 'css/social.css' %}">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome icons (used by the shared topbar) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        base: 'rgb(var(--color-base, 251 249 245) / <alpha-value>)',
+                        card: 'rgb(var(--color-card, 255 255 255) / <alpha-value>)',
+                        border: 'rgb(var(--color-border, 235 230 223) / <alpha-value>)',
+                        main: 'rgb(var(--color-main, 43 41 39) / <alpha-value>)',
+                        accent: 'rgb(var(--color-accent, 234 220 201) / <alpha-value>)',
+                        accentHover: 'rgb(var(--color-accent-hover, 216 202 180) / <alpha-value>)',
+                        chip: 'rgb(var(--color-chip, 240 235 225) / <alpha-value>)',
+                        success: 'rgb(var(--color-success, 22 163 74) / <alpha-value>)',
+                        danger: 'rgb(var(--color-danger, 220 38 38) / <alpha-value>)',
+                    },
+                    fontFamily: {
+                        sans: ['var(--font-main, "Inter", sans-serif)'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="social font-sans antialiased" data-app="campusdash-public">
+
+    <div class="shell">
+        {% block topbar %}
+        {% if '/dm/' in request.path %}
+        {% include 'partials/topbar.html' with active='messages' %}
+        {% elif '/study-group' in request.path %}
+        {% include 'partials/topbar.html' with active='study' %}
+        {% elif '/profile/' in request.path %}
+        {% include 'partials/topbar.html' with active='profile' %}
+        {% else %}
+        {% include 'partials/topbar.html' with active='forum' %}
+        {% endif %}
+        {% endblock %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="{% static 'js/pwa-register.js' %}" defer></script>
+</body>
+</html>

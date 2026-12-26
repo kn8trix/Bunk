@@ -262,7 +262,6 @@ class DMThread(models.Model):
         usernames = self.participants.order_by('username').values_list('username', flat=True)
         return f'DM: {", ".join(usernames)}'
 
-    @property
     def other_participant(self, user):
         """Return the other participant in the thread given one participant."""
         return self.participants.exclude(pk=user.pk).first()
